@@ -3,7 +3,7 @@
  Ganti URL di bawah dengan URL Web App Apps Script Anda (berakhiran /exec).
  Bila aplikasi dibuka dari Apps Script sendiri, file ini otomatis tidak aktif.
  ===================================================================== */
-window.SABS_API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec';
+window.SABS_API_URL = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
 
 (function () {
   if (window.google && window.google.script && window.google.script.run) return;
