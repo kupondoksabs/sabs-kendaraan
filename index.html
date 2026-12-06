@@ -2735,5 +2735,7 @@ try { start(); } catch (err) {
   document.body.appendChild(p);
 }
 </script>
+   <script src="fixes.js"></script>
+   <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
 </body>
 </html>
