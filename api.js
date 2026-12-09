@@ -1,95 +1,419 @@
 /* =====================================================================
- api.js — bridge google.script.run / Apps Script Web App untuk GitHub Pages.
- Isi URL Web App Anda di bawah setelah deployment pertama (akhiri /exec).
- URL deployment lama sengaja tidak disimpan agar login tidak diam-diam
- mengarah ke project Apps Script yang sudah tidak aktif.
+ api.js — konfigurasi endpoint Web App Apps Script, health-check, dan
+ kompatibilitas google.script.run untuk PWA / GitHub Pages.
+ Bila aplikasi dibuka langsung dari Apps Script, shim ini tidak aktif.
  ===================================================================== */
 (function () {
-  var saved = '';
-  try { saved = localStorage.getItem('sabs_api_url') || ''; } catch (e) {}
-  window.SABS_API_URL = saved.trim();
-  window.SABS_API_PLACEHOLDER = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
-  window.SABS_API_CONFIGURED = function () {
-    var u = String(window.SABS_API_URL || '').trim();
-    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(u);
-  };
-  window.SABS_SET_API_URL = function (url) {
-    var u = String(url || '').trim().replace(/\/+$/, '');
-    if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(u)) {
-      throw new Error('URL harus berupa Web App Apps Script berakhiran /exec.');
-    }
-    try {
-      if (u) localStorage.setItem('sabs_api_url', u);
-      else localStorage.removeItem('sabs_api_url');
-    } catch (e) {}
-    window.SABS_API_URL = u;
-    return u;
-  };
-  window.SABS_API_STATUS = function () {
-    if (!window.SABS_API_CONFIGURED()) return { state: 'missing', label: 'Konfigurasi diperlukan' };
-    return { state: 'unknown', label: 'Memeriksa API…' };
-  };
-  window.sabsApiHealth = function () {
-    if (!window.SABS_API_CONFIGURED()) return Promise.reject(new Error('CONFIG_MISSING'));
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 10000);
-    return fetch(window.SABS_API_URL, { method: 'GET', redirect: 'follow', signal: ctl.signal })
-      .then(function (r) {
-        return r.text().then(function (text) {
-          var body = null;
-          try { body = JSON.parse(text); } catch (e) {}
-          if (!r.ok) throw new Error('HTTP_' + r.status);
-          if (!body || body.ok !== true) throw new Error('INVALID_HEALTH_RESPONSE');
-          return body;
-        });
-      })
-      .finally(function () { clearTimeout(timer); });
-  };
-})();
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
+  var STORAGE_KEY = 'sabs_api_url';
+  var EXEC_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
 
-(function () {
-  if (window.google && window.google.script && window.google.script.run) {
-    window.__SABS_NATIVE_RUNNER__ = true;
-    return;
+  function readStoredUrl() {
+    try {
+      return String(localStorage.getItem(STORAGE_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
   }
 
+  function resolveApiUrl() {
+    return readStoredUrl() || DEFAULT_API_URL;
+  }
+
+  function isValidExecUrl(url) {
+    var u = String(url || '').trim();
+    return !!u && u.indexOf('GANTI_') < 0 && EXEC_RE.test(u);
+  }
+
+  window.SABS_API_URL = resolveApiUrl();
+
+  window.SABS_API_CONFIGURED = function () {
+    return isValidExecUrl(window.SABS_API_URL);
+  };
+
+  window.SABS_SET_API_URL = function (url) {
+    var clean = String(url || '').trim().split(/[?#]/)[0];
+    if (!clean) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      window.SABS_API_URL = DEFAULT_API_URL;
+      return window.SABS_API_URL;
+    }
+    if (!isValidExecUrl(clean)) {
+      throw new Error('URL tidak valid. Harus berupa URL Web App Apps Script yang berakhiran /exec.');
+    }
+    try { localStorage.setItem(STORAGE_KEY, clean); } catch (e) {}
+    window.SABS_API_URL = clean;
+    return clean;
+  };
+
+  window.sabsApiHealth = function () {
+    var endpoint = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(endpoint)) {
+      var cfgErr = new Error('CONFIG_MISSING');
+      cfgErr.code = 'CONFIG_MISSING';
+      return Promise.reject(cfgErr);
+    }
+
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 15000);
+    var healthUrl = endpoint + (endpoint.indexOf('?') >= 0 ? '&' : '?') + 'health=1';
+
+    return fetch(healthUrl, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctl.signal
+    })
+      .then(async function (response) {
+        if (!response.ok) {
+          var httpErr = new Error('HTTP_' + response.status);
+          httpErr.code = 'HTTP_' + response.status;
+          throw httpErr;
+        }
+        var text = await response.text();
+        var payload;
+        try {
+          payload = JSON.parse(text);
+        } catch (e) {
+          var parseErr = new Error('INVALID_HEALTH_RESPONSE');
+          parseErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw parseErr;
+        }
+        if (!payload || payload.ok !== true || payload.service !== 'sabs-kendaraan-api') {
+          var badErr = new Error('INVALID_HEALTH_RESPONSE');
+          badErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw badErr;
+        }
+        return payload;
+      })
+      .finally(function () {
+        clearTimeout(timer);
+      });
+  };
+
+  // Fallback shim untuk skrip lama yang memanggil google.script.run secara langsung.
+  if (window.google && window.google.script && window.google.script.run) return;
+  window.__SABS_SHIM_RUNNER__ = true;
+
   function post(fn, args) {
-    var url = window.SABS_API_URL;
-    if (!window.SABS_API_CONFIGURED()) return Promise.reject(new Error('CONFIG_MISSING'));
+    var url = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(url)) {
+      var err = new Error('CONFIG_MISSING');
+      err.code = 'CONFIG_MISSING';
+      return Promise.reject(err);
+    }
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, 120000);
     return fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // "simple request": tanpa preflight CORS
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request tanpa preflight CORS
       body: JSON.stringify({ fn: fn, args: args }),
       redirect: 'follow',
       signal: ctl.signal
     })
-      .then(function (r) {
-        return r.text().then(function (txt) {
-          if (!r.ok) {
-            var httpError = new Error('HTTP_' + r.status);
-            httpError.code = 'HTTP_' + r.status;
-            throw httpError;
-          }
-          return txt;
-        });
-      })
+      .then(function (r) { return r.text(); })
       .then(function (txt) {
         var j;
         try { j = JSON.parse(txt); }
         catch (e) { throw new Error('Respons server tidak valid. Pastikan Web App di-deploy untuk "Anyone" dan URL-nya benar.'); }
-        if (!j.ok) {
-          var code = typeof j.error === 'object' ? j.error.code : j.error;
-          var err = new Error(code || 'SERVER_ERROR');
-          err.code = code || 'SERVER_ERROR';
-          throw err;
-        }
+        if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan di server.');
         return j.data;
       })
       .catch(function (e) {
         if (e && e.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
-        if (e && e.message === 'CONFIG_MISSING') throw new Error('CONFIG_MISSING');
+        if (e instanceof TypeError) throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+        throw e;
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function make(ok, no) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return make(f, no); };
+        if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+        if (name === 'withUserObject') return function () { return make(ok, no); };
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          post(String(name), args).then(
+            function (d) { if (ok) ok(d); },
+            function (e) { if (no) no(e); else console.error(e); }
+          );
+        };
+      }
+    });
+  }
+
+  window.google = { script: { run: make(null, null), host: { close: function () {} } } };
+})();
+/* =====================================================================
+ api.js — konfigurasi endpoint Web App Apps Script, health-check, dan
+ kompatibilitas google.script.run untuk PWA / GitHub Pages.
+ Bila aplikasi dibuka langsung dari Apps Script, shim ini tidak aktif.
+ ===================================================================== */
+(function () {
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
+  var STORAGE_KEY = 'sabs_api_url';
+  var EXEC_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+
+  function readStoredUrl() {
+    try {
+      return String(localStorage.getItem(STORAGE_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function resolveApiUrl() {
+    return readStoredUrl() || DEFAULT_API_URL;
+  }
+
+  function isValidExecUrl(url) {
+    var u = String(url || '').trim();
+    return !!u && u.indexOf('GANTI_') < 0 && EXEC_RE.test(u);
+  }
+
+  window.SABS_API_URL = resolveApiUrl();
+
+  window.SABS_API_CONFIGURED = function () {
+    return isValidExecUrl(window.SABS_API_URL);
+  };
+
+  window.SABS_SET_API_URL = function (url) {
+    var clean = String(url || '').trim().split(/[?#]/)[0];
+    if (!clean) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      window.SABS_API_URL = DEFAULT_API_URL;
+      return window.SABS_API_URL;
+    }
+    if (!isValidExecUrl(clean)) {
+      throw new Error('URL tidak valid. Harus berupa URL Web App Apps Script yang berakhiran /exec.');
+    }
+    try { localStorage.setItem(STORAGE_KEY, clean); } catch (e) {}
+    window.SABS_API_URL = clean;
+    return clean;
+  };
+
+  window.sabsApiHealth = function () {
+    var endpoint = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(endpoint)) {
+      var cfgErr = new Error('CONFIG_MISSING');
+      cfgErr.code = 'CONFIG_MISSING';
+      return Promise.reject(cfgErr);
+    }
+
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 15000);
+    var healthUrl = endpoint + (endpoint.indexOf('?') >= 0 ? '&' : '?') + 'health=1';
+
+    return fetch(healthUrl, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctl.signal
+    })
+      .then(async function (response) {
+        if (!response.ok) {
+          var httpErr = new Error('HTTP_' + response.status);
+          httpErr.code = 'HTTP_' + response.status;
+          throw httpErr;
+        }
+        var text = await response.text();
+        var payload;
+        try {
+          payload = JSON.parse(text);
+        } catch (e) {
+          var parseErr = new Error('INVALID_HEALTH_RESPONSE');
+          parseErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw parseErr;
+        }
+        if (!payload || payload.ok !== true || payload.service !== 'sabs-kendaraan-api') {
+          var badErr = new Error('INVALID_HEALTH_RESPONSE');
+          badErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw badErr;
+        }
+        return payload;
+      })
+      .finally(function () {
+        clearTimeout(timer);
+      });
+  };
+
+  // Fallback shim untuk skrip lama yang memanggil google.script.run secara langsung.
+  if (window.google && window.google.script && window.google.script.run) return;
+  window.__SABS_SHIM_RUNNER__ = true;
+
+  function post(fn, args) {
+    var url = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(url)) {
+      var err = new Error('CONFIG_MISSING');
+      err.code = 'CONFIG_MISSING';
+      return Promise.reject(err);
+    }
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 120000);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request tanpa preflight CORS
+      body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow',
+      signal: ctl.signal
+    })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var j;
+        try { j = JSON.parse(txt); }
+        catch (e) { throw new Error('Respons server tidak valid. Pastikan Web App di-deploy untuk "Anyone" dan URL-nya benar.'); }
+        if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan di server.');
+        return j.data;
+      })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
+        if (e instanceof TypeError) throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+        throw e;
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function make(ok, no) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return make(f, no); };
+        if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+        if (name === 'withUserObject') return function () { return make(ok, no); };
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          post(String(name), args).then(
+            function (d) { if (ok) ok(d); },
+            function (e) { if (no) no(e); else console.error(e); }
+          );
+        };
+      }
+    });
+  }
+
+  window.google = { script: { run: make(null, null), host: { close: function () {} } } };
+})();
+/* =====================================================================
+ api.js — konfigurasi endpoint Web App Apps Script, health-check, dan
+ kompatibilitas google.script.run untuk PWA / GitHub Pages.
+ Bila aplikasi dibuka langsung dari Apps Script, shim ini tidak aktif.
+ ===================================================================== */
+(function () {
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
+  var STORAGE_KEY = 'sabs_api_url';
+  var EXEC_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+
+  function readStoredUrl() {
+    try {
+      return String(localStorage.getItem(STORAGE_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function resolveApiUrl() {
+    return readStoredUrl() || DEFAULT_API_URL;
+  }
+
+  function isValidExecUrl(url) {
+    var u = String(url || '').trim();
+    return !!u && u.indexOf('GANTI_') < 0 && EXEC_RE.test(u);
+  }
+
+  window.SABS_API_URL = resolveApiUrl();
+
+  window.SABS_API_CONFIGURED = function () {
+    return isValidExecUrl(window.SABS_API_URL);
+  };
+
+  window.SABS_SET_API_URL = function (url) {
+    var clean = String(url || '').trim().split(/[?#]/)[0];
+    if (!clean) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      window.SABS_API_URL = DEFAULT_API_URL;
+      return window.SABS_API_URL;
+    }
+    if (!isValidExecUrl(clean)) {
+      throw new Error('URL tidak valid. Harus berupa URL Web App Apps Script yang berakhiran /exec.');
+    }
+    try { localStorage.setItem(STORAGE_KEY, clean); } catch (e) {}
+    window.SABS_API_URL = clean;
+    return clean;
+  };
+
+  window.sabsApiHealth = function () {
+    var endpoint = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(endpoint)) {
+      var cfgErr = new Error('CONFIG_MISSING');
+      cfgErr.code = 'CONFIG_MISSING';
+      return Promise.reject(cfgErr);
+    }
+
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 15000);
+    var healthUrl = endpoint + (endpoint.indexOf('?') >= 0 ? '&' : '?') + 'health=1';
+
+    return fetch(healthUrl, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctl.signal
+    })
+      .then(async function (response) {
+        if (!response.ok) {
+          var httpErr = new Error('HTTP_' + response.status);
+          httpErr.code = 'HTTP_' + response.status;
+          throw httpErr;
+        }
+        var text = await response.text();
+        var payload;
+        try {
+          payload = JSON.parse(text);
+        } catch (e) {
+          var parseErr = new Error('INVALID_HEALTH_RESPONSE');
+          parseErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw parseErr;
+        }
+        if (!payload || payload.ok !== true || payload.service !== 'sabs-kendaraan-api') {
+          var badErr = new Error('INVALID_HEALTH_RESPONSE');
+          badErr.code = 'INVALID_HEALTH_RESPONSE';
+          throw badErr;
+        }
+        return payload;
+      })
+      .finally(function () {
+        clearTimeout(timer);
+      });
+  };
+
+  // Fallback shim untuk skrip lama yang memanggil google.script.run secara langsung.
+  if (window.google && window.google.script && window.google.script.run) return;
+  window.__SABS_SHIM_RUNNER__ = true;
+
+  function post(fn, args) {
+    var url = String(window.SABS_API_URL || '').trim();
+    if (!isValidExecUrl(url)) {
+      var err = new Error('CONFIG_MISSING');
+      err.code = 'CONFIG_MISSING';
+      return Promise.reject(err);
+    }
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 120000);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request tanpa preflight CORS
+      body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow',
+      signal: ctl.signal
+    })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var j;
+        try { j = JSON.parse(txt); }
+        catch (e) { throw new Error('Respons server tidak valid. Pastikan Web App di-deploy untuk "Anyone" dan URL-nya benar.'); }
+        if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan di server.');
+        return j.data;
+      })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
         if (e instanceof TypeError) throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
         throw e;
       })
