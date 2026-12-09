@@ -46,8 +46,8 @@
 :root{color-scheme:light;--bg:#fff;--text:#1f2328;--muted:#5f6b7a;--tile:#eef0f4;--tile2:#e0e5ec;--field:#fff;--line:#dde2ea;--blue:#2f5fd0;--onblue:#fff;--accent:#1f4fc4;--accent-soft:#d6e2fa;--green:#0f9d58;--amber:#d97706;--red:#d93025;--dlg:#fff;--shadow:0 8px 24px #1b2a4a24;--okbg:#d5f0de;--okfg:#14532d;--wbg:#fdecc8;--wfg:#7a4a05;--bbg:#fbd9d6;--bfg:#8c1d18;--ibg:#dbe6fb;--ifg:#1b3f9a}
 [data-theme=dark]{color-scheme:dark;--bg:#111316;--text:#e8eaed;--muted:#9aa3af;--tile:#1c1f24;--tile2:#2a2e35;--field:#14171a;--line:#30353d;--blue:#6b9bff;--onblue:#0b1530;--accent:#9db9ff;--accent-soft:#2a3856;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--dlg:#1c1f24;--shadow:0 8px 24px #0009;--okbg:#17382a;--okfg:#86efac;--wbg:#3d2f10;--wfg:#fcd34d;--bbg:#432020;--bfg:#fca5a5;--ibg:#22304f;--ifg:#a9c2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
- body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif;transition:background .2s,color .2s}
- h1,h2,h3,.brand,.metric{font-family:'Barlow Condensed',Inter,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif;transition:background .2s,color .2s}
+h1,h2,h3,.brand,.metric{font-family:'Barlow Condensed',Inter,Arial,sans-serif}
 [hidden]{display:none!important}a{color:var(--accent)}
 .svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-4px}
 .ic{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0}.ic .svg{vertical-align:0}
@@ -221,22 +221,22 @@ a.tilebtn{text-decoration:none}
   <div id="toasts"></div>
 
   <div id="login" hidden>
-    <form class="box" onsubmit="doLogin(event)" data-testid="login-form">
+    <form class="box" onsubmit="doLogin(event)">
       <div class="lhead">
         <div class="logo"><svg class="svg"><use href="#i-lock"/></svg></div>
-        <button type="button" class="tswitch" role="switch" aria-label="Mode gelap" onclick="toggleTheme()" data-testid="login-theme-toggle-button">
+        <button type="button" class="tswitch" role="switch" aria-label="Mode gelap" onclick="toggleTheme()">
           <svg class="svg s1"><use href="#i-sun"/></svg>
           <svg class="svg s2"><use href="#i-moon"/></svg>
         </button>
       </div>
       <h1>Aplikasi Kendaraan SABS</h1>
       <p>Masukkan username dan PIN Anda.</p>
-      <div class="login-meta"><span class="api-badge" id="apiStatusBadge" data-testid="api-status-badge">Memeriksa API…</span><button type="button" class="config-link" onclick="toggleApiConfig()" data-testid="api-config-trigger">Atur API</button></div>
-      <div class="config-panel" id="apiConfigPanel" hidden><small>Tempel URL Web App Apps Script yang berakhiran <b>/exec</b>. URL disimpan hanya di perangkat ini.</small><input id="apiUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><div class="toolbar" style="margin:10px 0 0"><button type="button" class="secondary mini" onclick="saveApiConfig()" data-testid="api-config-save-button">Simpan URL</button><button type="button" class="secondary mini" onclick="clearApiConfig()" data-testid="api-config-clear-button">Hapus</button></div></div>
-      <div class="notice err" id="loginErr" hidden data-testid="login-error-alert"></div>
+      <div class="login-meta"><span class="api-badge" id="apiStatusBadge">Memeriksa API…</span><button type="button" class="config-link" onclick="toggleApiConfig()">Atur API</button></div>
+      <div class="config-panel" id="apiConfigPanel" hidden><small>Tempel URL Web App Apps Script yang berakhiran <b>/exec</b>. URL disimpan hanya di perangkat ini.</small><input id="apiUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><div class="toolbar" style="margin:10px 0 0"><button type="button" class="secondary mini" onclick="saveApiConfig()">Simpan URL</button><button type="button" class="secondary mini" onclick="clearApiConfig()">Reset ke bawaan</button></div></div>
+      <div class="notice err" id="loginErr" hidden></div>
       <div class="field">
         <label for="lgUser">Username</label>
-        <input name="username" id="lgUser" autocomplete="username" autocapitalize="none" required data-testid="login-username-input">
+        <input name="username" id="lgUser" autocomplete="username" autocapitalize="none" required>
       </div>
       <div class="field">
         <label for="lgPassword">PIN</label>
@@ -249,13 +249,13 @@ a.tilebtn{text-decoration:none}
             maxlength="20"
             autocomplete="current-password"
             placeholder="••••••"
-            required data-testid="login-password-input">
+            required>
           <button type="button" class="eye" onclick="togglePin(this)" aria-label="Lihat PIN">
             <svg class="svg"><use href="#i-eye"/></svg>
           </button>
         </div>
       </div>
-      <button class="primary" style="width:100%" id="loginBtn" data-testid="login-submit-button">Masuk</button>
+      <button class="primary" style="width:100%" id="loginBtn">Masuk</button>
     </form>
   </div>
 
@@ -728,34 +728,41 @@ function toast(m,t){const e=document.createElement('div');e.className='toast '+(
 function apiErrorText(e) {
   const code=(e&&e.code)||((e&&e.message)||String(e));
   if(code==='CONFIG_MISSING')return 'URL API belum dikonfigurasi. Tekan “Atur API”, lalu tempel URL Web App Apps Script berakhiran /exec.';
-  if(code==='AUTH_FAILED'||code==='USERNAME atau PIN salah.')return 'Username atau PIN salah. Periksa kembali data login Anda.';
+  if(code==='AUTH_FAILED'||/^username atau pin salah\.?$/i.test(String(code).trim()))return 'Username atau PIN salah. Periksa kembali data login Anda.';
   if(code==='SESI_BERAKHIR')return 'Sesi berakhir. Silakan masuk kembali.';
   if(/^HTTP_/.test(code))return 'Deployment Apps Script menolak permintaan ('+code.replace('HTTP_','HTTP ')+'). Pastikan akses deployment = Anyone.';
-  if(code==='INVALID_HEALTH_RESPONSE')return 'URL merespons, tetapi bukan endpoint SABS. Deploy ulang doPost.gs dan Code.gs.';
+  if(code==='INVALID_HEALTH_RESPONSE')return 'URL merespons, tetapi bukan endpoint JSON SABS. Pastikan Code.gs sudah di-deploy sebagai versi terbaru.';
   return String((e&&e.message)||e).replace(/^Error:\s*/,'');
 }
+
 function api(fn, ...args) {
-  // Deployments inside Apps Script keep using google.script.run directly.
   const runner = window.google?.script?.run;
-  if (runner && window.__SABS_NATIVE_RUNNER__) {
+
+  // Gunakan google.script.run asli hanya saat berjalan di dalam Apps Script (bukan shim api.js).
+  if (runner && !window.__SABS_SHIM_RUNNER__) {
     return new Promise((resolve, reject) => {
       if (typeof runner[fn] !== 'function') {
         reject(new Error(`Apps Script server function "${fn}" was not found.`));
         return;
       }
+
       runner
         .withSuccessHandler(resolve)
         .withFailureHandler(error => {
-          reject(error instanceof Error ? error : new Error(error?.message || String(error)));
+          reject(
+            error instanceof Error
+              ? error
+              : new Error(error?.message || String(error))
+          );
         })[fn](...args);
     });
   }
 
-  // On GitHub Pages: window.SABS_API_URL (set in api.js) is the single source
-  // of truth for the Web App URL.
   const endpoint = String(window.SABS_API_URL || '').trim();
   if (!endpoint || endpoint.indexOf('GANTI_') >= 0) {
-    const error=new Error('CONFIG_MISSING');error.code='CONFIG_MISSING';return Promise.reject(error);
+    const err = new Error('CONFIG_MISSING');
+    err.code = 'CONFIG_MISSING';
+    return Promise.reject(err);
   }
 
   const ctl = new AbortController();
@@ -763,8 +770,10 @@ function api(fn, ...args) {
 
   return fetch(endpoint, {
     method: 'POST',
-    // "simple request": tanpa preflight OPTIONS, karena Apps Script tidak mendukung preflight CORS.
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    // "simple request": tanpa preflight OPTIONS agar diterima Google Apps Script Web App.
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
     body: JSON.stringify({ fn, args }),
     redirect: 'follow',
     signal: ctl.signal
@@ -777,7 +786,7 @@ function api(fn, ...args) {
         payload = JSON.parse(text);
       } catch {
         throw new Error(
-          'Respons server tidak valid (HTTP ' + response.status + '). Pastikan Web App di-deploy untuk "Anyone" dan URL-nya benar.'
+          `Respons server tidak valid (HTTP ${response.status}). Pastikan Web App di-deploy sebagai versi terbaru untuk "Anyone".`
         );
       }
     }
@@ -790,22 +799,23 @@ function api(fn, ...args) {
       );
     }
 
-    // Expected backend response: { ok: true, data: ... }
-    if (payload && typeof payload === 'object' && ('ok' in payload)) {
-      if (payload.ok === false) {
-        throw new Error(payload.error || 'Terjadi kesalahan di server.');
+    if (payload && typeof payload === 'object' &&
+        ('ok' in payload || 'success' in payload)) {
+      if (payload.ok === false || payload.success === false) {
+        throw new Error(payload.error || payload.message || 'Terjadi kesalahan di server.');
       }
       return payload.data;
     }
 
-    // Also accept a backend that returns the result directly.
     return payload;
   }).catch(error => {
     if (error && error.name === 'AbortError') {
       throw new Error('Server terlalu lama merespons. Coba lagi.');
     }
     if (error instanceof TypeError) {
-      throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+      throw new Error(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet dan konfigurasi Web App.'
+      );
     }
     throw error;
   }).finally(() => clearTimeout(timer));
@@ -824,7 +834,7 @@ async function call(fn, ...args) {
   }
 }
 
-function fail(e){const m=apiErrorText(e);if(m.indexOf('Sesi berakhir')>=0){showLogin(m);return}toast(m,'err')}
+function fail(e){const m=apiErrorText(e);if(m.indexOf('Sesi berakhir')>=0||m.indexOf('SESI_BERAKHIR')>=0){showLogin('Sesi berakhir. Silakan masuk kembali.');return}toast(m,'err')}
 function openModal(t,h){$('modalTitle').textContent=t;$('modalBody').innerHTML=h;$('modal').classList.add('show');document.body.classList.add('modal-open')}
 function closeModal(){$('modal').classList.remove('show');document.body.classList.remove('modal-open')}
 function opts(list,sel,blank){return (blank?'<option value="">'+blank+'</option>':'')+list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}
@@ -899,10 +909,10 @@ function go(id){
 function onMonth(){const v=$('gmonth').value;if(!v)return;S.month=v;S.sel.clear();const p=PAGES[S.page];if(p&&p.per)go(S.page)}
 
 /* ---------- login & boot ---------- */
-function updateApiStatus(){const b=$('apiStatusBadge');if(!b)return;if(!window.SABS_API_CONFIGURED()){b.className='api-badge';b.textContent='Konfigurasi diperlukan';return}b.className='api-badge';b.textContent='Memeriksa API…';window.sabsApiHealth().then(function(){b.className='api-badge ok';b.textContent='API terhubung'},function(e){b.className='api-badge err';b.textContent=e&&e.name==='AbortError'?'Koneksi timeout':'API belum siap'})}
+function updateApiStatus(){const b=$('apiStatusBadge');if(!b)return;if(window.google&&window.google.script&&window.google.script.run&&!window.__SABS_SHIM_RUNNER__){b.className='api-badge ok';b.textContent='Apps Script aktif';return}if(!window.SABS_API_CONFIGURED||!window.SABS_API_CONFIGURED()){b.className='api-badge';b.textContent='Konfigurasi diperlukan';return}b.className='api-badge';b.textContent='Memeriksa API…';window.sabsApiHealth().then(function(){b.className='api-badge ok';b.textContent='API terhubung'},function(e){b.className='api-badge err';b.textContent=e&&e.name==='AbortError'?'Koneksi timeout':'API belum siap'})}
 function toggleApiConfig(){const p=$('apiConfigPanel');if(!p)return;p.hidden=!p.hidden;if(!p.hidden)$('apiUrlInput').value=window.SABS_API_URL||''}
 function saveApiConfig(){try{window.SABS_SET_API_URL($('apiUrlInput').value);$('apiConfigPanel').hidden=true;updateApiStatus();toast('URL API disimpan di perangkat ini.')}catch(e){toast(e.message,'err')}}
-function clearApiConfig(){window.SABS_SET_API_URL('');$('apiUrlInput').value='';updateApiStatus();toast('Konfigurasi API dihapus.','warn')}
+function clearApiConfig(){window.SABS_SET_API_URL('');$('apiUrlInput').value=window.SABS_API_URL||'';updateApiStatus();toast('URL API dikembalikan ke bawaan.','warn')}
 function showLogin(msg){S.token=null;S.fx=null;S.drivers=null;S.wk=null;S.lk=null;store.set('tk',null);$('app').hidden=true;$('bnav').hidden=true;$('login').hidden=false;closeModal();const e=$('loginErr');e.hidden=!msg;e.textContent=msg||'';$('lgUser').value=pstore.get('lastuser')||'';updateApiStatus()}
 async function doLogin(ev){ev.preventDefault();const f=ev.target;$('loginBtn').disabled=true;loading(1);
  try{const r=await api('apiLogin',f.username.value.trim(),f.password.value);if(!r||!r.token)throw new Error('Respons login tidak valid dari Apps Script.');S.token=r.token;
@@ -2844,6 +2854,6 @@ try { start(); } catch (err) {
 }
 </script>
 <script src="fixes.js"></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
+<script>if ('serviceWorker' in navigator) { addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); }); }</script>
 </body>
 </html>
