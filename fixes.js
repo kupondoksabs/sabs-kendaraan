@@ -330,19 +330,48 @@
   };
   function openFull(url, bg) {
     var o = document.createElement('div');
-    o.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;cursor:zoom-out;background:' + bg;
-    var im = new Image(); im.src = url; im.style.cssText = 'width:100%;height:auto;display:block';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));background:' + bg + ';opacity:0;transition:opacity .2s ease;-webkit-overflow-scrolling:touch';
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Tutup');
+    x.textContent = '✕';
+    x.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:2;width:42px;height:42px;border:0;border-radius:50%;background:rgba(128,128,128,.35);color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(8px)';
+    var im = new Image();
+    im.src = url;
+    im.style.cssText = 'max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:10px;transition:transform .2s ease;touch-action:manipulation';
+    var zoomed = false;
+    im.onclick = function (e) {
+      e.stopPropagation();
+      zoomed = !zoomed;
+      if (zoomed) {
+        o.style.alignItems = 'flex-start';
+        o.style.justifyContent = 'flex-start';
+        im.style.maxWidth = 'none';
+        im.style.maxHeight = 'none';
+        im.style.width = Math.max(window.innerWidth * 1.8, 960) + 'px';
+      } else {
+        o.style.alignItems = 'center';
+        o.style.justifyContent = 'center';
+        im.style.maxWidth = '100%';
+        im.style.maxHeight = '100%';
+        im.style.width = 'auto';
+      }
+    };
+    o.appendChild(x);
     o.appendChild(im);
     function close() {
       document.removeEventListener('keydown', onKey);
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-      o.remove();
+      o.style.opacity = '0';
+      setTimeout(function () { o.remove(); }, 200);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
-    o.onclick = close;
+    x.onclick = function (e) { e.stopPropagation(); close(); };
+    o.onclick = function (e) { if (e.target === o) close(); };
     o.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(o);
+    requestAnimationFrame(function () { o.style.opacity = '1'; });
     if (o.requestFullscreen) o.requestFullscreen().catch(function () {});
   }
   window.p9Full = function () { if (P9.url) openFull(P9.url, PAL[P9.theme].bg); };

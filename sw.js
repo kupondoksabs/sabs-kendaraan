@@ -1,5 +1,5 @@
 /* Service worker SABS: jaringan dulu (agar update cepat), cache sebagai cadangan offline untuk tampilan aplikasi. */
-const V = 'sabs-v5';
+const V = 'sabs-v6';
 const ASSETS = [
   './',
   './index.html',
