@@ -1,5 +1,5 @@
 /* Service worker SABS: jaringan dulu (agar update cepat), cache sebagai cadangan offline untuk tampilan aplikasi. */
-const V = 'sabs-v5';
+const V = 'sabs-v6';
 const ASSETS = ['./', './index.html', './api.js', './fixes.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
