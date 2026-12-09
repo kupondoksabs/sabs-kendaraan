@@ -722,13 +722,15 @@ let busy=0;function loading(d){busy+=d;$('loadbar').style.display=busy>0?'block'
 function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('toasts').appendChild(e);setTimeout(()=>e.remove(),t==='err'||t==='warn'?7000:3500)}
 // Set this to your HTTPS API endpoint, not your GitHub Pages URL.
 // For example: https://api.example.com/sabs
-const API_URL = 'https://YOUR-API-ENDPOINT.example.com/sabs';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
 
 function api(fn, ...args) {
-  // Retain Apps Script support if the page is opened inside Apps Script.
+  const endpoint = String(window.API_URL || '').trim();
+
+  // Keep Apps Script support for deployments that provide its runtime.
   const runner = window.google?.script?.run;
 
-  if (runner) {
+  if (!endpoint && runner) {
     return new Promise((resolve, reject) => {
       if (typeof runner[fn] !== 'function') {
         reject(new Error(`Apps Script server function "${fn}" was not found.`));
@@ -747,39 +749,62 @@ function api(fn, ...args) {
     });
   }
 
-  // GitHub Pages requires a separately deployed HTTP backend.
-  if (!API_URL || API_URL.includes('YOUR-API-ENDPOINT')) {
-    return Promise.reject(
-      new Error(
-        'The app is hosted on GitHub Pages, but no API endpoint is configured. ' +
-        'Configure API_URL and deploy a backend for the app.'
-      )
-    );
+  if (!endpoint) {
+    return Promise.reject(new Error(
+      'The app is hosted on GitHub Pages, but no API endpoint is configured. ' +
+      'Configure API_URL and deploy a backend for the app.'
+    ));
   }
 
-  return fetch(API_URL, {
+  return fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    mode: 'cors',
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    },
+    // `call()` already prepends the session token for authenticated calls.
     body: JSON.stringify({ fn, args })
   }).then(async response => {
     const text = await response.text();
+    let payload = null;
+
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        throw new Error(
+          `The API returned invalid JSON (HTTP ${response.status}).`
+        );
+      }
+    }
 
     if (!response.ok) {
-      throw new Error(`API request failed (${response.status}): ${text}`);
+      throw new Error(
+        payload?.error ||
+        payload?.message ||
+        `API request failed (HTTP ${response.status}).`
+      );
     }
 
-    let result;
-    try {
-      result = JSON.parse(text);
-    } catch {
-      throw new Error('The API returned invalid JSON.');
+    // Expected backend response: { ok: true, data: ... }
+    if (payload && typeof payload === 'object' &&
+        ('ok' in payload || 'success' in payload)) {
+      if (payload.ok === false || payload.success === false) {
+        throw new Error(payload.error || payload.message || 'API request failed.');
+      }
+      return payload.data;
     }
 
-    if (result && result.error) {
-      throw new Error(result.error);
+    // Also accept a backend that returns the result directly.
+    return payload;
+  }).catch(error => {
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Could not reach the API. Check API_URL, backend availability, and CORS settings.'
+      );
     }
-
-    return result;
+    throw error;
   });
 }
 
