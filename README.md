@@ -1,37 +1,24 @@
-# SABS Kendaraan — PWA (GitHub Pages)
+# SABS Kendaraan — PWA (GitHub Pages + Apps Script)
 
 ## A. Backend (Apps Script) — sekali saja
-1. Buka `Code.gs`, tempel isi `doPost.gs` di bawah fungsi `doGet`.
-2. Deploy > Manage deployments > Edit > **New version**. Pastikan: *Execute as = Me*, *Who has access = Anyone*.
-3. Salin **Web app URL** (berakhiran `/exec`).
+1. Buka project Google Apps Script Anda, ganti seluruh isi `Code.gs` dengan file `Code.gs` dari folder ini.
+   - `Code.gs` sudah mencakup `doGet(e)` (dual-mode: `?health=1` / tanpa `Index.html` mengembalikan JSON health-check, atau menyajikan `Index.html` jika ada) dan `doPost(e)` untuk permintaan dari GitHub Pages.
+   - Jangan menempelkan script `sabsSetup`/`sabsAddUser` terpisah karena akan bentrok dengan fungsi `apiLogin`/`apiInit`/`apiFxInit` di `Code.gs`.
+2. Jalankan fungsi `setupDatabase()` sekali dari editor Apps Script (cek **Execution log** jika akun `admin` baru dibuat untuk melihat PIN awal).
+3. Deploy > **Manage deployments** > Edit > **New version** > Deploy.
+   - *Execute as*: **Me**
+   - *Who has access*: **Anyone**
+4. Jika Anda membuat deployment baru dan URL `/exec` berubah, perbarui `DEFAULT_API_URL` di `api.js` (atau gunakan tombol **Atur API** di halaman login).
 
-## B. Frontend (GitHub)
-1. Buat repository baru (mis. `sabs-kendaraan`), upload semua file di folder ini **+ `index.html`** (lihat langkah 3).
-2. Buka `api.js`, ganti `GANTI_DENGAN_ID_DEPLOYMENT` dengan URL dari langkah A.3.
-3. Buat `index.html` dari `Index.html` hasil gabungan di Apps Script, lalu tambahkan:
-
-   Di dalam `<head>` (sebelum `<script>` pertama):
-   ```html
-   <link rel="manifest" href="manifest.webmanifest">
-   <link rel="icon" href="icon-192.png">
-   <link rel="apple-touch-icon" href="icon-192.png">
-   <meta name="apple-mobile-web-app-capable" content="yes">
-   <meta name="apple-mobile-web-app-title" content="SABS">
-   <script src="api.js"></script>
-   ```
-   Tepat sebelum `</body>` (setelah skrip utama):
-   ```html
-   <script src="fixes.js"></script>
-   <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})</script>
-   ```
-4. Settings > Pages > Source: *Deploy from a branch* > `main` / `(root)`. Tunggu 1-2 menit; alamatnya `https://USERNAME.github.io/sabs-kendaraan/`.
+## B. Frontend (GitHub Pages)
+1. Upload seluruh file frontend (`index.html`, `api.js`, `fixes.js`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) ke repository GitHub branch `main`.
+2. Di GitHub: **Settings** > **Pages** > Source: *Deploy from a branch* > `main` / `(root)`.
+3. Buka alamat GitHub Pages (`https://USERNAME.github.io/sabs-kendaraan/`). Indikator di kartu login akan menampilkan **API terhubung** jika deployment Apps Script sudah versi terbaru.
 
 ## C. Pasang di HP
 - **Android (Chrome):** buka alamat Pages > menu ⋮ > *Instal aplikasi* / *Tambahkan ke layar utama*.
 - **iPhone (Safari):** Bagikan > *Tambah ke Layar Utama*.
-- **APK (opsional):** https://www.pwabuilder.com — masukkan alamat Pages, pilih Android.
 
 ## Catatan
-- Login berlaku 6 jam (batas cache Apps Script); setelah itu masuk ulang.
-- Mengubah file di GitHub: naikkan `V` di `sw.js` (mis. `sabs-v2`) agar HP memuat versi baru.
-- Siapa pun bisa memanggil URL API, tetapi semua fungsi data tetap butuh token login.
+- Login berlaku 6 jam (batas cache Apps Script); diperpanjang otomatis tiap 30 menit saat ada aktivitas.
+- Setiap kali memperbarui file di GitHub, naikkan versi `V` di `sw.js` (saat ini `sabs-v5`) agar browser/HP mengambil versi terbaru.
