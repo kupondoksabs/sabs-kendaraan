@@ -8,7 +8,7 @@
   var saved = '';
   try { saved = localStorage.getItem('sabs_api_url') || ''; } catch (e) {}
   window.SABS_API_URL = saved.trim();
-  window.SABS_API_PLACEHOLDER = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT';
+  window.SABS_API_PLACEHOLDER = 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
   window.SABS_API_CONFIGURED = function () {
     var u = String(window.SABS_API_URL || '').trim();
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(u);
