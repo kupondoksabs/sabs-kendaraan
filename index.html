@@ -1,20 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
-<script src="api.js"></script>
-<script>
-  // URL server dipakai dari api.js (window.SABS_API_URL). Baris di bawah hanya
-  // cadangan bila api.js gagal dimuat.
-  window.SABS_API_URL = window.SABS_API_URL || 'https://script.google.com/macros/s/AKfycbzdzQ5xYYFXl6tWt0RbzUFBE7Veng2MK63nJoAcwB5X8NKcEFVCrIEuR4ZUSr7BpVjF/exec';
-</script>
-
 <head>
+  <script src="api.js"></script>
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aplikasi Kendaraan SABS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
@@ -52,7 +46,8 @@
 :root{color-scheme:light;--bg:#fff;--text:#1f2328;--muted:#5f6b7a;--tile:#eef0f4;--tile2:#e0e5ec;--field:#fff;--line:#dde2ea;--blue:#2f5fd0;--onblue:#fff;--accent:#1f4fc4;--accent-soft:#d6e2fa;--green:#0f9d58;--amber:#d97706;--red:#d93025;--dlg:#fff;--shadow:0 8px 24px #1b2a4a24;--okbg:#d5f0de;--okfg:#14532d;--wbg:#fdecc8;--wfg:#7a4a05;--bbg:#fbd9d6;--bfg:#8c1d18;--ibg:#dbe6fb;--ifg:#1b3f9a}
 [data-theme=dark]{color-scheme:dark;--bg:#111316;--text:#e8eaed;--muted:#9aa3af;--tile:#1c1f24;--tile2:#2a2e35;--field:#14171a;--line:#30353d;--blue:#6b9bff;--onblue:#0b1530;--accent:#9db9ff;--accent-soft:#2a3856;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--dlg:#1c1f24;--shadow:0 8px 24px #0009;--okbg:#17382a;--okfg:#86efac;--wbg:#3d2f10;--wfg:#fcd34d;--bbg:#432020;--bfg:#fca5a5;--ibg:#22304f;--ifg:#a9c2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif;transition:background .2s,color .2s}
+ body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif;transition:background .2s,color .2s}
+ h1,h2,h3,.brand,.metric{font-family:'Barlow Condensed',Inter,Arial,sans-serif}
 [hidden]{display:none!important}a{color:var(--accent)}
 .svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-4px}
 .ic{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0}.ic .svg{vertical-align:0}
@@ -106,9 +101,10 @@ td.num,th.num{text-align:right}tr.grp td{background:var(--tile2);font-weight:700
 a.tilebtn{text-decoration:none}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:360px}.toast{background:#202327;color:#fff;padding:12px 16px;border-radius:18px;font-size:13px;box-shadow:var(--shadow)}.toast.err{background:#b3261e}.toast.warn{background:#b45309}
 #loadbar{position:fixed;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);z-index:90;display:none}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg)}#login .box{background:var(--tile);border-radius:32px;padding:28px;width:min(400px,100%)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg)}#login .box{background:var(--tile);border-radius:32px;padding:28px;width:min(430px,100%);box-shadow:var(--shadow)}
 #login h1{font-size:21px;margin:0 0 4px}#login p{color:var(--muted);margin:0 0 20px}.lhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .logo{width:50px;height:50px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}.logo .svg{width:24px;height:24px;vertical-align:0}
+.login-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 18px;padding:9px 11px;border:1px solid var(--line);border-radius:16px;background:var(--field);font-size:12px}.api-badge{display:inline-flex;align-items:center;gap:6px;font-weight:700}.api-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}.api-badge.ok{color:var(--okfg)}.api-badge.ok::before{background:var(--green)}.api-badge.err{color:var(--bfg)}.api-badge.err::before{background:var(--red)}.config-link{border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px}.config-panel{margin:-6px 0 16px;padding:12px;border-radius:16px;background:var(--tile2)}.config-panel small{display:block;color:var(--muted);line-height:1.45;margin-bottom:8px}
 .bnav{display:none}
 .paper{background:#fff;color:#111;border-radius:12px;padding:36px 42px;max-width:900px;margin:0 auto;font-size:12.5px;line-height:1.5}
 .paper h2{text-align:center;margin:0;font-size:16px}.paper .center{text-align:center;margin-bottom:4px}.paper h4{margin:20px 0 8px;font-size:13px}
@@ -225,20 +221,22 @@ a.tilebtn{text-decoration:none}
   <div id="toasts"></div>
 
   <div id="login" hidden>
-    <form class="box" onsubmit="doLogin(event)">
+    <form class="box" onsubmit="doLogin(event)" data-testid="login-form">
       <div class="lhead">
         <div class="logo"><svg class="svg"><use href="#i-lock"/></svg></div>
-        <button type="button" class="tswitch" role="switch" aria-label="Mode gelap" onclick="toggleTheme()">
+        <button type="button" class="tswitch" role="switch" aria-label="Mode gelap" onclick="toggleTheme()" data-testid="login-theme-toggle-button">
           <svg class="svg s1"><use href="#i-sun"/></svg>
           <svg class="svg s2"><use href="#i-moon"/></svg>
         </button>
       </div>
       <h1>Aplikasi Kendaraan SABS</h1>
       <p>Masukkan username dan PIN Anda.</p>
-      <div class="notice err" id="loginErr" hidden></div>
+      <div class="login-meta"><span class="api-badge" id="apiStatusBadge" data-testid="api-status-badge">Memeriksa API…</span><button type="button" class="config-link" onclick="toggleApiConfig()" data-testid="api-config-trigger">Atur API</button></div>
+      <div class="config-panel" id="apiConfigPanel" hidden><small>Tempel URL Web App Apps Script yang berakhiran <b>/exec</b>. URL disimpan hanya di perangkat ini.</small><input id="apiUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><div class="toolbar" style="margin:10px 0 0"><button type="button" class="secondary mini" onclick="saveApiConfig()" data-testid="api-config-save-button">Simpan URL</button><button type="button" class="secondary mini" onclick="clearApiConfig()" data-testid="api-config-clear-button">Hapus</button></div></div>
+      <div class="notice err" id="loginErr" hidden data-testid="login-error-alert"></div>
       <div class="field">
         <label for="lgUser">Username</label>
-        <input name="username" id="lgUser" autocomplete="username" autocapitalize="none" required>
+        <input name="username" id="lgUser" autocomplete="username" autocapitalize="none" required data-testid="login-username-input">
       </div>
       <div class="field">
         <label for="lgPassword">PIN</label>
@@ -251,13 +249,13 @@ a.tilebtn{text-decoration:none}
             maxlength="20"
             autocomplete="current-password"
             placeholder="••••••"
-            required>
+            required data-testid="login-password-input">
           <button type="button" class="eye" onclick="togglePin(this)" aria-label="Lihat PIN">
             <svg class="svg"><use href="#i-eye"/></svg>
           </button>
         </div>
       </div>
-      <button class="primary" style="width:100%" id="loginBtn">Masuk</button>
+      <button class="primary" style="width:100%" id="loginBtn" data-testid="login-submit-button">Masuk</button>
     </form>
   </div>
 
@@ -727,10 +725,19 @@ const mInput=(name,val,extra)=>`<input class="money" inputmode="numeric" autocom
 /* ---------- util UI ---------- */
 let busy=0;function loading(d){busy+=d;$('loadbar').style.display=busy>0?'block':'none'}
 function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('toasts').appendChild(e);setTimeout(()=>e.remove(),t==='err'||t==='warn'?7000:3500)}
+function apiErrorText(e) {
+  const code=(e&&e.code)||((e&&e.message)||String(e));
+  if(code==='CONFIG_MISSING')return 'URL API belum dikonfigurasi. Tekan “Atur API”, lalu tempel URL Web App Apps Script berakhiran /exec.';
+  if(code==='AUTH_FAILED'||code==='USERNAME atau PIN salah.')return 'Username atau PIN salah. Periksa kembali data login Anda.';
+  if(code==='SESI_BERAKHIR')return 'Sesi berakhir. Silakan masuk kembali.';
+  if(/^HTTP_/.test(code))return 'Deployment Apps Script menolak permintaan ('+code.replace('HTTP_','HTTP ')+'). Pastikan akses deployment = Anyone.';
+  if(code==='INVALID_HEALTH_RESPONSE')return 'URL merespons, tetapi bukan endpoint SABS. Deploy ulang doPost.gs dan Code.gs.';
+  return String((e&&e.message)||e).replace(/^Error:\s*/,'');
+}
 function api(fn, ...args) {
   // Deployments inside Apps Script keep using google.script.run directly.
   const runner = window.google?.script?.run;
-  if (runner && !window.SABS_API_URL) {
+  if (runner && window.__SABS_NATIVE_RUNNER__) {
     return new Promise((resolve, reject) => {
       if (typeof runner[fn] !== 'function') {
         reject(new Error(`Apps Script server function "${fn}" was not found.`));
@@ -748,9 +755,7 @@ function api(fn, ...args) {
   // of truth for the Web App URL.
   const endpoint = String(window.SABS_API_URL || '').trim();
   if (!endpoint || endpoint.indexOf('GANTI_') >= 0) {
-    return Promise.reject(new Error(
-      'URL API belum diisi di api.js. Isi window.SABS_API_URL dengan URL Web App Apps Script (berakhiran /exec).'
-    ));
+    const error=new Error('CONFIG_MISSING');error.code='CONFIG_MISSING';return Promise.reject(error);
   }
 
   const ctl = new AbortController();
@@ -819,7 +824,7 @@ async function call(fn, ...args) {
   }
 }
 
-function fail(e){const m=(e&&e.message)||String(e);if(m.indexOf('SESI_BERAKHIR')>=0){showLogin('Sesi berakhir. Silakan masuk kembali.');return}toast(m.replace(/^Error:\s*/,''),'err')}
+function fail(e){const m=apiErrorText(e);if(m.indexOf('Sesi berakhir')>=0){showLogin(m);return}toast(m,'err')}
 function openModal(t,h){$('modalTitle').textContent=t;$('modalBody').innerHTML=h;$('modal').classList.add('show');document.body.classList.add('modal-open')}
 function closeModal(){$('modal').classList.remove('show');document.body.classList.remove('modal-open')}
 function opts(list,sel,blank){return (blank?'<option value="">'+blank+'</option>':'')+list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}
@@ -894,17 +899,21 @@ function go(id){
 function onMonth(){const v=$('gmonth').value;if(!v)return;S.month=v;S.sel.clear();const p=PAGES[S.page];if(p&&p.per)go(S.page)}
 
 /* ---------- login & boot ---------- */
-function showLogin(msg){S.token=null;S.fx=null;S.drivers=null;S.wk=null;S.lk=null;store.set('tk',null);$('app').hidden=true;$('bnav').hidden=true;$('login').hidden=false;closeModal();const e=$('loginErr');e.hidden=!msg;e.textContent=msg||'';$('lgUser').value=pstore.get('lastuser')||''}
+function updateApiStatus(){const b=$('apiStatusBadge');if(!b)return;if(!window.SABS_API_CONFIGURED()){b.className='api-badge';b.textContent='Konfigurasi diperlukan';return}b.className='api-badge';b.textContent='Memeriksa API…';window.sabsApiHealth().then(function(){b.className='api-badge ok';b.textContent='API terhubung'},function(e){b.className='api-badge err';b.textContent=e&&e.name==='AbortError'?'Koneksi timeout':'API belum siap'})}
+function toggleApiConfig(){const p=$('apiConfigPanel');if(!p)return;p.hidden=!p.hidden;if(!p.hidden)$('apiUrlInput').value=window.SABS_API_URL||''}
+function saveApiConfig(){try{window.SABS_SET_API_URL($('apiUrlInput').value);$('apiConfigPanel').hidden=true;updateApiStatus();toast('URL API disimpan di perangkat ini.')}catch(e){toast(e.message,'err')}}
+function clearApiConfig(){window.SABS_SET_API_URL('');$('apiUrlInput').value='';updateApiStatus();toast('Konfigurasi API dihapus.','warn')}
+function showLogin(msg){S.token=null;S.fx=null;S.drivers=null;S.wk=null;S.lk=null;store.set('tk',null);$('app').hidden=true;$('bnav').hidden=true;$('login').hidden=false;closeModal();const e=$('loginErr');e.hidden=!msg;e.textContent=msg||'';$('lgUser').value=pstore.get('lastuser')||'';updateApiStatus()}
 async function doLogin(ev){ev.preventDefault();const f=ev.target;$('loginBtn').disabled=true;loading(1);
- try{const r=await api('apiLogin',f.username.value,f.password.value);S.token=r.token;
+ try{const r=await api('apiLogin',f.username.value.trim(),f.password.value);if(!r||!r.token)throw new Error('Respons login tidak valid dari Apps Script.');S.token=r.token;
  pstore.set('lastuser',f.username.value.trim().toLowerCase());
  store.set('tk',r.token);f.password.value='';await boot()}
- catch(e){const m=(e&&e.message)||String(e);$('loginErr').hidden=false;$('loginErr').textContent=m.replace(/^Error:\s*/,'')}
+ catch(e){store.set('tk',null);S.token=null;$('loginErr').hidden=false;$('loginErr').textContent=apiErrorText(e)}
  finally{$('loginBtn').disabled=false;loading(-1)}}
 async function logout(){if(S.token)api('apiLogout',S.token).catch(()=>{});showLogin()}
 async function boot(){
  const [d,fx]=await Promise.all([call('apiInit'),api('apiFxInit',S.token).catch(()=>({driver:null,today:''}))]);
- if(!d)return;
+ if(!d)throw new Error('Gagal memuat data awal aplikasi.');
  S.fx=fx;
  Object.assign(S,{user:d.user,refs:d.refs,settings:d.settings,vehicles:d.vehicles,month:S.month||d.month,items:{}});
  $('gmonth').value=S.month;$('meName').textContent=S.user.nama;$('meRole').textContent=S.user.peran;
@@ -913,7 +922,7 @@ async function boot(){
  go(isAB()?'dashboard':(S.fx.driver?'tugas':'transaksi'));
 }
 function moreModal(){openModal('Menu',`<div class="notice"><b>${esc(S.user.nama)}</b> · ${esc(S.user.peran)}</div><div class="xbtns">${S.more.map(i=>`<button class="tilebtn" onclick="closeModal();go('${i[0]}')">${I(i[1])} ${i[2]}</button>`).join('')}<button class="tilebtn" onclick="pwModal()">${I('key')} Ubah PIN</button><div class="tilebtn">${I('moon')}<span style="flex:1">Mode gelap</span>${SW}</div><button class="tilebtn bad" onclick="closeModal();logout()">${I('logout')} Keluar</button></div>`)}
-function start(){$('bnav').hidden=true;const t=store.get('tk');if(t){S.token=t;boot().then(()=>{if(!S.user&&$('login').hidden)showLogin()})}else showLogin()}
+function start(){$('bnav').hidden=true;const t=store.get('tk');if(t){S.token=t;boot().catch(function(e){showLogin(apiErrorText(e))})}else showLogin()}
 
 /* ---------- halaman Sistem: pengguna, pengaturan, PIN ---------- */
 reg('pengguna',{ic:'users',lb:'Pengguna',who:'ADMIN',t:['Manajemen Pengguna','Akun, peran, dan akses'],load:loadUsers});
@@ -958,7 +967,7 @@ reg('anggaran',{ic:'budget',lb:'Anggaran',sh:'Anggaran',who:'AB',per:true,t:['An
 reg('laporan',{ic:'report',lb:'Laporan LPJ',sh:'LPJ',who:'AB',per:true,t:['Laporan LPJ Bulanan','Laporan pertanggungjawaban keuangan siap cetak'],load:loadLPJ});
 
 /* ---------- dashboard ---------- */
-async function loadDash(){const d=await call('apiDashboard',S.month);if(!d)return;
+async function loadDash(){const d=await call('apiDashboard',S.month);if(!d)return;d.budgetRows=Array.isArray(d.budgetRows)?d.budgetRows:[];d.recent=Array.isArray(d.recent)?d.recent:[];d.byVehicle=d.byVehicle&&typeof d.byVehicle==='object'?d.byVehicle:{};d.byKategori=d.byKategori&&typeof d.byKategori==='object'?d.byKategori:{};d.pending=Number(d.pending||0);
  const al=d.budgetRows.filter(r=>r.anggaran>0&&r.persen>=90).sort((a,b)=>b.persen-a.persen);
  $('p-dashboard').innerHTML=`${d.pending?`<div class="notice warn">${d.pending} transaksi berstatus <b>Diajukan</b> menunggu persetujuan. <a href="#" onclick="go('transaksi');return false">Tinjau sekarang</a></div>`:''}
  <div class="cards"><div class="card"><div class="metric">SALDO KAS AKHIR</div><div class="value">${rupiah(d.saldoAkhir)}</div><div class="hint">Saldo awal ${rupiah(d.saldoAwal)}</div></div>
@@ -973,7 +982,7 @@ async function loadDash(){const d=await call('apiDashboard',S.month);if(!d)retur
 }
 function fxShort(n){n=Number(n||0);return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(n)}
 async function addTrend(){
-const mo=S.month,d=await call('apiTrend',S.month);if(!d||mo!==S.month||S.page!=='dashboard')return;
+const mo=S.month,d=await call('apiTrend',S.month);if(!d||mo!==S.month||S.page!=='dashboard')return;d.months=Array.isArray(d.months)?d.months:[];d.naik=Array.isArray(d.naik)?d.naik:[];d.proyeksi=Array.isArray(d.proyeksi)?d.proyeksi:[];
  const old=$('trendBox');if(old)old.remove();
  const mx=Math.max(1,...d.months.map(m=>Math.max(m.anggaran,m.realisasi)));
  const bars=d.months.map(m=>{const over=m.anggaran>0&&m.realisasi>m.anggaran;return `<div style="flex:1;min-width:0;text-align:center"><div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:120px"><div title="Anggaran ${rupiah(m.anggaran)}" style="width:34%;max-width:22px;border-radius:6px 6px 0 0;background:var(--muted);opacity:.35;height:${Math.max(2,m.anggaran/mx*100)}%"></div><div title="Realisasi ${rupiah(m.realisasi)}" style="width:34%;max-width:22px;border-radius:6px 6px 0 0;background:${over?'var(--red)':'var(--blue)'};height:${Math.max(2,m.realisasi/mx*100)}%"></div></div><div class="hint" style="margin-top:4px">${BULAN[+m.month.slice(5)-1].slice(0,3)}</div><div class="hint" style="margin:0">${fxShort(m.realisasi)}</div></div>`}).join('');
@@ -1675,7 +1684,7 @@ async function p4Banner(rootId){
  if(!a||(!a.cek&&!a.kejadian))return;
  var root=$(rootId);if(!root)return;
  var old=root.querySelector('.p4ban');if(old)old.remove();
- var top=a.top.slice(0,3).map(function(t){return esc(t.kendaraan)+' - '+esc(t.teks)}).join('; ');
+ var top=(Array.isArray(a.top)?a.top:[]).slice(0,3).map(function(t){return esc(t.kendaraan)+' - '+esc(t.teks)}).join('; ');
  var h='<div class="notice err p4ban"><b>Perlu ditangani:</b> '+a.kejadian+' laporan kejadian dan '+a.cek+' cek kendaraan bermasalah belum selesai';
  if(a.baru)h+=' ('+a.baru+' baru)';
  h+='. '+top+'. <a href="#" onclick="go(\'kejadian\');return false">Tinjau</a></div>';
