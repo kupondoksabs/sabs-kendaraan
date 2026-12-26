@@ -1,10 +1,11 @@
 /* Service worker SABS: jaringan dulu (agar update cepat), cache sebagai cadangan offline untuk tampilan aplikasi. */
-const V = 'sabs-v6';
+const V = 'sabs-v7';
 const ASSETS = [
   './',
   './index.html',
   './api.js',
   './fixes.js',
+  './lpj-driver.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
